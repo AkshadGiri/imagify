@@ -7,10 +7,19 @@ import imageRouter from './routes/imageRoutes.js';
 
 const PORT = process.env.PORT || 4000
 const app = express();
-await connectDB()
 
 app.use(express.json({ limit: '1mb' }))
 app.use(cors())
+
+// Make sure the DB is connected before handling any request (needed on serverless)
+app.use(async (req, res, next) => {
+    try {
+        await connectDB()
+        next()
+    } catch (error) {
+        next(error)
+    }
+})
 
 app.use('/api/user', userRouter)
 app.use('/api/image', imageRouter)
@@ -23,4 +32,10 @@ app.use((err, req, res, next) => {
     res.status(500).json({ success: false, message: err.message || 'Server error' })
 })
 
-app.listen(PORT, () => console.log('Server running on port ' + PORT));
+// Locally we start a server; on Vercel the exported app is used as the handler
+if (!process.env.VERCEL) {
+    connectDB().catch((err) => console.error('[db] ' + err.message))
+    app.listen(PORT, () => console.log('Server running on port ' + PORT));
+}
+
+export default app
