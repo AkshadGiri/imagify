@@ -1,6 +1,6 @@
 # Imagify - AI Text to Image Generator
 
-Imagify is a full-stack MERN application that converts text prompts into AI-generated images using the ClipDrop API. Users can generate images in seconds through a simple and responsive interface.
+Imagify is a full-stack MERN application that converts text prompts into AI-generated images using multiple AI models (Pollinations Flux/Turbo, ClipDrop, Hugging Face FLUX). Users can generate images in seconds through a simple and responsive interface.
 
 ## Tech Stack
 
@@ -22,12 +22,13 @@ Imagify is a full-stack MERN application that converts text prompts into AI-gene
 
 ## Features
 
-* User Authentication (Signup/Login)
-* AI Text-to-Image Generation
-* Credit-Based Image Generation System
-* Secure JWT Authentication
-* Responsive User Interface
-* MongoDB Database Integration
+* User Authentication (Signup/Login, JWT)
+* AI Text-to-Image Generation with **multiple AI models** and aspect ratios
+* **Download** generated images in one click
+* **Image History** gallery (search, preview, reuse prompt, delete)
+* **Dark Mode** (remembers your choice, follows system by default)
+* Credit-based system with **Razorpay & Stripe** payments (server-side verified)
+* Responsive, modern UI (Tailwind CSS + Framer Motion)
 
 ---
 
@@ -132,14 +133,6 @@ imagify/
 │
 └── README.md
 ```
-
-## Future Improvements
-
-* Download Generated Images
-* Image History
-* Multiple AI Models
-* Dark Mode
-* Payment Gateway Integration
 
 ## Author
 
