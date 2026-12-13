@@ -8,7 +8,7 @@ const readError = (error) => {
   if (body) {
     try {
       const parsed = JSON.parse(Buffer.from(body).toString('utf8'))
-      return parsed.error || parsed.message || error.message
+      return parsed.errors?.[0]?.message || parsed.error || parsed.message || error.message
     } catch { /* not JSON */ }
   }
   return error.message

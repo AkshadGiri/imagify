@@ -1,6 +1,6 @@
 # Imagify - AI Text to Image Generator
 
-Imagify is a full-stack MERN application that converts text prompts into AI-generated images using multiple AI models (Pollinations Flux/Turbo, ClipDrop, Hugging Face FLUX). Users can generate images in seconds through a simple and responsive interface.
+Imagify is a full-stack MERN application that converts text prompts into AI-generated images using multiple AI models (Pollinations, Cloudflare Workers AI, ClipDrop, Hugging Face). Users can generate images in seconds through a simple and responsive interface.
 
 ## Tech Stack
 
