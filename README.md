@@ -2,6 +2,11 @@
 
 Imagify is a full-stack MERN application that converts text prompts into AI-generated images using multiple AI models (Pollinations, Cloudflare Workers AI, ClipDrop, Hugging Face). Users can generate images in seconds through a simple and responsive interface.
 
+
+## 🔗 Live Demo
+
+👉 **[https://imagify-u9t1.vercel.app](https://imagify-u9t1.vercel.app/)**
+
 ## Tech Stack
 
 ### Frontend
