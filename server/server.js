@@ -7,6 +7,7 @@ import imageRouter from './routes/imageRoutes.js';
 
 const PORT = process.env.PORT || 4000
 const app = express();
+app.set('trust proxy', 1) // Vercel sits behind a proxy; needed for correct client IPs
 
 app.use(express.json({ limit: '1mb' }))
 app.use(cors())

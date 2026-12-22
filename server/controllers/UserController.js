@@ -2,7 +2,7 @@ import userModel from "../models/userModel.js"
 import transactionModel from "../models/transactionModel.js"
 import Razorpay from 'razorpay'
 import Stripe from "stripe"
-import bcrypt from 'bcrypt'
+import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import crypto from 'crypto'
 
@@ -40,40 +40,63 @@ const fulfillTransaction = async (transactionId) => {
     return true
 }
 
+// Shared validation so the rules match the signup form
+const validateSignup = ({ name, email, password }) => {
+    if (!name || !email || !password) return 'Please fill in all fields'
+    if (name.length < 2 || name.length > 50) return 'Name must be 2-50 characters'
+    if (!emailRegex.test(email) || email.length > 254) return 'Enter a valid email address'
+    if (password.length < 8) return 'Password must be at least 8 characters'
+    if (password.length > 72) return 'Password must be at most 72 characters'
+    if (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/\d/.test(password)) {
+        return 'Password needs an uppercase letter, a lowercase letter and a number'
+    }
+    return null
+}
+
+const publicUser = (user) => ({ name: user.name, email: user.email })
+
 const registerUser = async (req, res) => {
     try {
-        const name = (req.body.name || '').trim()
-        const email = (req.body.email || '').trim().toLowerCase()
-        const { password } = req.body
+        const name = String(req.body.name || '').trim()
+        const email = String(req.body.email || '').trim().toLowerCase()
+        const password = String(req.body.password || '')
 
-        if (!name || !email || !password) return res.json({ success: false, message: 'Missing Details' })
-        if (!emailRegex.test(email)) return res.json({ success: false, message: 'Enter a valid email' })
-        if (password.length < 8) return res.json({ success: false, message: 'Password must be at least 8 characters' })
-        if (await userModel.findOne({ email })) return res.json({ success: false, message: 'An account with this email already exists' })
+        const error = validateSignup({ name, email, password })
+        if (error) return res.status(400).json({ success: false, message: error })
+
+        if (await userModel.exists({ email })) {
+            return res.status(409).json({ success: false, message: 'An account with this email already exists. Please login.' })
+        }
 
         const hashedPassword = await bcrypt.hash(password, 10)
         const user = await userModel.create({ name, email, password: hashedPassword })
 
-        res.json({ success: true, token: signToken(user._id), user: { name: user.name, email: user.email } })
+        res.status(201).json({ success: true, token: signToken(user._id), user: publicUser(user) })
     } catch (error) {
+        // Two signups racing with the same email hit the unique index
+        if (error.code === 11000) {
+            return res.status(409).json({ success: false, message: 'An account with this email already exists. Please login.' })
+        }
         console.log(error)
-        res.json({ success: false, message: error.message })
+        res.status(500).json({ success: false, message: 'Could not create account. Please try again.' })
     }
 }
 
 const loginUser = async (req, res) => {
     try {
-        const email = (req.body.email || '').trim().toLowerCase()
-        const { password } = req.body
-        const user = await userModel.findOne({ email })
+        const email = String(req.body.email || '').trim().toLowerCase()
+        const password = String(req.body.password || '')
+        if (!email || !password) return res.status(400).json({ success: false, message: 'Please enter your email and password' })
 
-        if (!user || !(await bcrypt.compare(password || '', user.password))) {
-            return res.json({ success: false, message: "Invalid email or password" })
+        const user = await userModel.findOne({ email })
+        // Same message either way, so attackers can't tell which emails are registered
+        if (!user || !(await bcrypt.compare(password, user.password))) {
+            return res.status(401).json({ success: false, message: 'Invalid email or password' })
         }
-        res.json({ success: true, token: signToken(user._id), user: { name: user.name, email: user.email } })
+        res.json({ success: true, token: signToken(user._id), user: publicUser(user) })
     } catch (error) {
         console.log(error)
-        res.json({ success: false, message: error.message })
+        res.status(500).json({ success: false, message: 'Could not login. Please try again.' })
     }
 }
 
